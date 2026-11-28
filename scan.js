@@ -23,8 +23,9 @@
   // #2163: one row per CVE with its packages inside; the VEX status per package, the row shows the
   // one that needs most attention. Releases before #2163 (unit "row") render as they were written.
   var STATUS = [["affected", "Affected"], ["under_investigation", "Under investigation"], ["", "no statement"],
-                ["fixed", "Fixed"], ["not_affected", "Not affected"]];
-  var SHOWN = { affected: 1, under_investigation: 1, "": 1 };  // the default view; the rest one click away
+                ["mitigated", "Mitigated"], ["fixed", "Fixed"], ["not_affected", "Not affected"]];
+  // Mitigated (#2324): still affected, narrowed by a hotfix of the fixpack its statement names.
+  var SHOWN = { affected: 1, under_investigation: 1, "": 1, mitigated: 1 };  // the default view; the rest one click away
   function statusName(s) {
     for (var i = 0; i < STATUS.length; i++) if (STATUS[i][0] === (s || "")) return STATUS[i][1];
     return s;
@@ -34,6 +35,8 @@
     ["Critical", "High"].forEach(function (s) {
       var n = r.totals[s] || 0, st = (r.status_totals || {})[s] || {}, b = [st.affected + " affected"];
       if (st.not_assessed) b.push(st.not_assessed + " not assessed");
+      if (st.as_scanned) b.push(st.as_scanned + " as scanned");
+      if (st.mitigated) b.push(st.mitigated + " mitigated");
       t.appendChild(el("span", n ? s : "", n + " " + s + " (" + b.join(", ") + ")"));
     });
     SEV.slice(2).forEach(function (s) { if (r.totals[s]) t.appendChild(el("span", "", r.totals[s] + " " + s)); });
@@ -165,7 +168,21 @@
     }
     var box = document.getElementById("reports");
     box.textContent = "";
-    rel.reports.forEach(function (r) { box.appendChild(report(r)); });
+    rel.reports.forEach(function (r) { if (r.section !== "upstream") box.appendChild(report(r)); });
+    // #2323 (ADR 0050 7): the images FRAD ships as the Ceph project builds them, apart.
+    var up = rel.reports.filter(function (r) { return r.section === "upstream"; });
+    if (!up.length) return;
+    var sec = el("section", "upstream-images");
+    sec.appendChild(el("h2", "", "Upstream images"));
+    var p = el("p", "meta", "Shipped as the Ceph project builds them. Scan results as they are, with the automatic " +
+      "classification (a package no daemon loads is not affected); FRAD does not assess the OS packages inside " +
+      "them. For Ceph itself see the ");
+    var a = el("a", "", "Ceph security advisories");
+    a.href = up[0].advisories;
+    p.appendChild(a); p.appendChild(document.createTextNode("."));
+    sec.appendChild(p);
+    up.forEach(function (r) { sec.appendChild(report(r)); });
+    box.appendChild(sec);
   }
   fetch("scan.json").then(function (r) { return r.json(); }).then(function (scan) {
     var sel = document.getElementById("release");
