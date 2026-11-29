@@ -10,7 +10,7 @@ window.FRAD_CLI = { commit: "abf07de", date: "2026-10-19", commands: [
   {"kind": "mode", "path": "cluster", "usage": "cluster [<command>]", "effect": "-"},
   {"kind": "cmd", "path": "cluster ceph_image", "usage": "ceph_image load <ceph_version>", "effect": "mutating"},
   {"kind": "cmd", "path": "cluster ceph_upgrade", "usage": "ceph_upgrade (check <image>|start <image>|status|finish)", "effect": "mutating"},
-  {"kind": "cmd", "path": "cluster check", "usage": "check [<ClusterLink|ClusterSys|ClusterSettings|HaCluster|VirtualIp|Storage|Resources>]", "effect": "readonly"},
+  {"kind": "cmd", "path": "cluster check", "usage": "check [<ClusterLink|ClusterSys|ClusterSettings|HaCluster|VirtualIp|Storage|Resources>] [json]", "effect": "readonly"},
   {"kind": "cmd", "path": "cluster check_repair", "usage": "check_repair [<ClusterLink|ClusterSys|ClusterSettings|HaCluster|VirtualIp|Storage|Resources> [<count>]]", "effect": "mutating"},
   {"kind": "mode", "path": "cluster diag", "usage": "diag [<command>]", "effect": "-"},
   {"kind": "cmd", "path": "cluster diag arpscan", "usage": "arpscan", "effect": "readonly"},
