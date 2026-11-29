@@ -48,6 +48,8 @@
   }
 
   // ----- the rail
+  // An entry with subcommands starts shut (#2334); its first child is the toggle button.
+  function setShut(li, shut) { li.classList.toggle('shut', shut); li.firstChild.setAttribute('aria-expanded', shut ? 'false' : 'true'); }
   function buildTree() {
     var ul = document.createElement('ul');
     var root = document.createElement('li'); var a0 = document.createElement('a'); a0.href = '#'; a0.textContent = 'The prompt'; a0.dataset.path = ''; root.appendChild(a0); ul.appendChild(root);
@@ -56,8 +58,13 @@
         var li = document.createElement('li'); li.className = c.kind;
         var a = document.createElement('a'); a.href = hashOf(c.path); a.textContent = name(c); a.dataset.path = c.path;
         if (c.effect === 'destructive') a.className = 'destructive';
+        if (children[c.path]) {
+          var b = document.createElement('button'); b.type = 'button'; b.className = 'tw'; b.setAttribute('aria-label', 'Subcommands of ' + c.path);
+          b.addEventListener('click', function () { setShut(li, !li.classList.contains('shut')); });
+          li.appendChild(b);
+        }
         li.appendChild(a);
-        if (children[c.path]) { var sub = document.createElement('ul'); add(sub, children[c.path]); li.appendChild(sub); }
+        if (children[c.path]) { var sub = document.createElement('ul'); add(sub, children[c.path]); li.appendChild(sub); setShut(li, true); }
         parentUl.appendChild(li);
       });
     }
@@ -89,7 +96,10 @@
   function show(path) {
     current = path;
     Array.prototype.forEach.call(E.tree.querySelectorAll('a'), function (a) { a.classList.toggle('on', a.dataset.path === path); });
-    var on = E.tree.querySelector('a.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest' });
+    var on = E.tree.querySelector('a.on');
+    // The shown command opens itself and the entries above it; nothing else opens.
+    for (var n = on; n && n !== E.tree; n = n.parentNode) if (n.tagName === 'LI' && n.classList.contains('shut')) setShut(n, false);
+    if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest' });
     ['cpath', 'cname', 'cforms', 'cusage', 'cmeta', 'csubs', 'cprov', 'cseen'].forEach(function (k) { clearEl(E[k]); });
     T.cancel(); T.clear();
     var c = byPath[path];

@@ -19,7 +19,13 @@
 .rail ul { list-style: none; margin: 0; padding-left: 0; }
 .rail ul ul { padding-left: 0; }
 .rail ul ul a { padding-left: 32px; } .rail ul ul ul a { padding-left: 48px; } .rail ul ul ul ul a { padding-left: 64px; }
-.rail li { margin: 0; }
+.rail li { margin: 0; position: relative; }
+.rail li.shut > ul { display: none; }
+.rail button.tw { position: absolute; left: 1px; top: 2px; width: 15px; height: 1.5em; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; line-height: 1.5; cursor: pointer; }
+.rail ul ul button.tw { left: 17px; } .rail ul ul ul button.tw { left: 33px; }
+.rail button.tw::before { content: "\25B8"; display: inline-block; transform: rotate(90deg); }
+.rail li.shut > button.tw::before { transform: none; }
+.rail button.tw:hover { color: var(--fg); }
 .rail a { display: block; padding: 2px 16px; text-decoration: none; color: var(--fg); }
 .rail li.mode > a { font-weight: 500; }
 .rail li.global > a { color: var(--muted); }
