@@ -5,13 +5,11 @@
   var CLI = window.FRAD_CLI, X = window.FRAD_EXAMPLES || {}, C = window.FRAD_CONTENT || { chapters: [] };
   if (!CLI) { console.error('FRAD_CLI missing'); return; }
   // Provenance (#532): the recorded run's date and build, and the commit of the command tree.
-  // The provenance line; the tree commit links to its row on status.html, what passed there (#1178).
+  // The provenance line; the tree commit is text, no page lists commits (#2384).
   function prov(el, ex) {
     el.textContent = (ex ? 'recorded ' + ex.date + ' on build ' + ex.build
-                         : 'no recorded run on this page yet; the replay shows the prompt only') + ' · tree ';
-    var a = document.createElement('a'); a.href = 'status.html#c-' + String(CLI.commit).slice(0, 7);
-    a.textContent = CLI.commit; el.appendChild(a);
-    if (ex && CLI.date) el.appendChild(document.createTextNode(' of ' + CLI.date));
+                         : 'no recorded run on this page yet; the replay shows the prompt only') + ' · tree ' + CLI.commit +
+                     (ex && CLI.date ? ' of ' + CLI.date : '');
   }
   var T = window.FRADTerm(document.getElementById('term'), { keep: 2000 });   // a run is read whole, nothing scrolls off
   var byPath = {}, children = { '': [] };

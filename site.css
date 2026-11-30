@@ -468,10 +468,6 @@ svg .pipe .now { stroke: var(--ctl); stroke-width: 1.5; stroke-dasharray: 2 2; a
 .stage[data-layout="diagram"] { grid-template-columns: minmax(0, 2.1fr) minmax(280px, 1fr); }
 .stage[data-layout="diagram"] .term, .stage[data-layout="diagram"] .legend { display: none; }
 @media (max-width: 860px) { .stage[data-layout="diagram"] { grid-template-columns: 1fr; } }
-/* status.html (#537) */
-.status table.pre td.pass { color: var(--ok); font-weight: 600; }
-.status table.pre td.fail { color: var(--warn); font-weight: 600; }
-.status table.pre td.notrun { color: var(--muted); }
 
 /* contact: the Write-to-me card carries the pool illustration; text on the panel colour at the left, the picture from the middle on (#1415) */
 .cta.contact-mail { position: relative; overflow: hidden; padding: 30px 30px 26px; min-height: 230px; align-content: center; background: url(art/pool.png) center 58% / cover no-repeat; }
@@ -576,7 +572,7 @@ footer span { padding: 10px 20px; border-right: 1px solid var(--rule); }
 .booth table.pre th, .booth table.pre td, .findings th, .findings td { border: 1px solid var(--rule); padding: 7px 10px; }
 .booth table.pre th, .findings th { font: var(--lab); letter-spacing: .1em; text-transform: uppercase; background: var(--tag-bg); color: var(--tag-fg); }
 
-/* the booth and the status page */
+/* the booth */
 .booth .pane, .booth .downloads { border: 1.5px solid var(--rule); background: var(--panel); }
 .booth .pane h2, .booth .downloads h2 { font: var(--lab); letter-spacing: .1em; color: var(--fg); }
 .booth .pane h2 { border-bottom: 1.5px solid var(--rule); }
@@ -657,15 +653,10 @@ header.top .theme-toggle[hidden] { display: none; }
   header.top, footer { margin-inline: -16px; }
   header.top nav a { letter-spacing: .04em; }
 }
-/* tables on a phone (#2128): the booth's stacked rows lose the cell boxes; status keeps its columns
-   and scrolls inside its box (stage names are column heads, a stacked row would lose them) */
+/* tables on a phone (#2128): the booth's stacked rows lose the cell boxes */
 .booth table.pre { border-radius: 0; }
 @media (max-width: 640px) {
   .booth table.pre td { border: 0; }
   .booth table.pre tr { border-bottom: 1px solid var(--rule); }
   .booth table.pre tr:last-child { border-bottom: 0; }
-  .status table.pre { display: block; overflow-x: auto; }
-  .status table.pre tbody { display: table; }
-  .status table.pre tr, .status table.pre tr:first-child { display: table-row; padding: 0; }
-  .status table.pre td, .status table.pre th { display: table-cell; border: 1px solid var(--rule); padding: 6px 8px; white-space: nowrap; }
 }

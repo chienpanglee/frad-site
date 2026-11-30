@@ -159,6 +159,9 @@
     if (rel.change) m += ". Since " + rel.change.previous + ": " + rel.change.added + " Critical/High " +
       (rel.change.unit === "cve" ? "CVEs " : "") + "added, " + rel.change.gone + " gone" +
       (rel.change.moved ? ", " + rel.change.moved + " moved to the upstream class" : "");
+    // What stands in place of the Status page (#2384): one line per release, only when both layouts passed.
+    var t = rel.tested;
+    if (t && t["1h"] && t["3h_1s"]) m += ". Tested: passed on both cluster layouts, " + (t["1h"] + t["3h_1s"]) + " tests";
     var rm = document.getElementById("relmeta");
     rm.textContent = m + ".";
     if (rel.vex) {  // one document-level link: the release's OpenVEX, for a reader's own tooling
