@@ -24,7 +24,7 @@
   --hatch: light-dark(color-mix(in srgb, var(--yellow) 50%, transparent), rgba(255,212,0,.22));   /* the good-fit box */
   --cta-bg: light-dark(var(--panel), var(--yellow)); --cta-fg: light-dark(var(--fg), var(--black));
   --tag-bg: light-dark(var(--fg), transparent); --tag-fg: light-dark(var(--panel), var(--fg));   /* section numbers, table heads: solid on light, outlined on dark */
-  --term-bg: var(--panel); --term-fg: var(--fg); --term-ps: light-dark(#6b6e70, #8a877a); --term-out: light-dark(#3b3e40, #d8d4c8);
+  --term-bg: var(--panel); --term-fg: var(--fg); --term-ps: light-dark(var(--black), var(--yellow)); --term-out: light-dark(#3b3e40, #d8d4c8);
   --term-note: light-dark(#6b6e70, #8a877a); --term-err: light-dark(#b3261e, #ff8a80);
   --logo: light-dark(#0b0b0b, #ffd400); --logo-sub: light-dark(#666, #999); --logo-link: light-dark(#ffd400, #0b0b0b);   /* the lockup: one colour, black here, yellow on dark (#2126) */
   --display: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
@@ -288,6 +288,9 @@ footer { padding-block: 26px 40px; border-top: 1px solid var(--line); color: var
 .stage[data-mode="chapter"] .term, .stage[data-mode="feature"] .term { height: 10.5em; }
 .term .ln { animation: rise 0.25s cubic-bezier(.2,.8,.2,1); }
 .term .ps { color: var(--term-ps); }
+/* The FRAD mark before each prompt (#2172): drawn by the page from logo/frad-mark.svg (make-logo.py writes it from
+   logo/mark-path.txt), in the prompt's colour; generated content, so the recorded text and copy and paste stay "h1> ". */
+.term .ps::before { content: ""; display: inline-block; width: 1.1em; height: 1.1em; margin-right: 0.45em; vertical-align: -0.2em; background: currentColor; -webkit-mask: url(logo/frad-mark.svg) center / contain no-repeat; mask: url(logo/frad-mark.svg) center / contain no-repeat; }
 .term .note { color: var(--term-note); font-style: italic; }
 .term .out { color: var(--term-out); }
 .term .err .body { background: var(--yellow); color: var(--black); }
