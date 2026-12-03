@@ -580,6 +580,14 @@ footer span { padding: 10px 20px; border-right: 1px solid var(--rule); }
 .booth .pane h2, .booth .downloads h2 { font: var(--lab); letter-spacing: .1em; color: var(--fg); }
 .booth .pane h2 { border-bottom: 1.5px solid var(--rule); }
 .booth .pane h2 code { color: var(--fg); background: var(--yellow); padding: 0 4px; }
+.booth .flip { display: inline-flex; border: 1.5px solid var(--rule); border-radius: 999px; overflow: hidden; }
+.booth .flip button { font: inherit; letter-spacing: inherit; text-transform: uppercase; padding: 6px 12px; border: 0; background: transparent; color: var(--fg); cursor: pointer; }
+.booth .flip button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.booth .flip button { text-transform: none; letter-spacing: .02em; }
+.booth .flip button.old { color: var(--warn); }
+.booth .flip button.old[aria-pressed="true"] { background: var(--warn); color: var(--bg); }
+.booth .running { text-transform: none; letter-spacing: .02em; }
+.booth .running.old { color: var(--warn); }
 .booth .downloads li { border-bottom: 1px solid var(--line); }
 .booth .nodes button { border: 1.5px solid var(--rule); color: var(--fg); font: var(--lab); letter-spacing: .06em; }
 .booth .nodes button.on { background: var(--fg); color: var(--panel); border-color: var(--rule); }

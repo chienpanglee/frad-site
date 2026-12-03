@@ -24,6 +24,45 @@
       '-p 8080:8080 ' + (full() ? '-p 2049:2049 -p 8888:8888 -p 8890:8890 ' : '') + IMAGE + (TAG ? ':' + TAG : '');
   }
   setImage(IMAGE, '');
+  // Release or daily build (#2502): booth.json names both; the flip picks the tag of the run line and
+  // shows the day that image was built. The choice rides in the URL (?build=daily), nowhere else.
+  var BUILDS = { release: null, daily: null }, build = /[?&]build=daily\b/.test(location.search) ? 'daily' : 'release';
+  var flip = document.getElementById('flip'), LABEL = { release: 'Release', daily: 'Daily build' };
+  function daysOld(d) { return Math.floor((Date.now() - Date.parse(d + 'T00:00:00Z')) / 864e5); }
+  function showBuild() {
+    var b = BUILDS[build] || BUILDS.release;
+    if (!b) return;
+    setImage(IMAGE, b.tag);
+    Array.prototype.forEach.call(flip.querySelectorAll('button'), function (x) {   // each side names its own build date
+      var k = x.dataset.build, d = BUILDS[k] && BUILDS[k].built, n = d ? daysOld(d) : NaN;
+      x.setAttribute('aria-pressed', k === build ? 'true' : 'false');
+      x.textContent = LABEL[k] + (isNaN(n) ? '' : ' (' + d + ')');               // no date rather than a wrong one
+      x.classList.toggle('old', k === 'daily' && n > 3);
+      x.title = isNaN(n) ? '' : 'built ' + (n <= 0 ? 'today' : n === 1 ? 'yesterday' : n + ' days ago');
+    });
+    if (!booth) waiting(idleText());
+    showRunning();
+  }
+  // A running booth names its own build day (the release name's stamp, /api/media), whatever the flip
+  // says; when neither offered image is of that day (a day's slack: two clocks), it says so.
+  var running = document.getElementById('running'), runBuilt = '';
+  function showRunning() {
+    running.hidden = !booth || !runBuilt;
+    if (running.hidden) return;
+    var ds = ['release', 'daily'].map(function (k) { return BUILDS[k] && BUILDS[k].built; }).filter(Boolean);
+    var cur = !ds.length || ds.some(function (d) { return Math.abs(Date.parse(d) - Date.parse(runBuilt)) <= 864e5; });
+    running.textContent = 'This booth: built ' + runBuilt + (cur ? '' : ', not the current build');
+    running.classList.toggle('old', !cur);
+    running.title = cur ? '' : 'now offered: ' + ['release', 'daily'].filter(function (k) { return BUILDS[k] && BUILDS[k].built; })
+      .map(function (k) { return LABEL[k].toLowerCase() + ' ' + BUILDS[k].built; }).join(', ') + '; End booth, then run the line again';
+  }
+  flip.addEventListener('click', function (e) {
+    var k = e.target && e.target.dataset && e.target.dataset.build;
+    if (!k || k === build || !BUILDS[k]) return;
+    build = k;
+    try { history.replaceState(null, '', k === 'daily' ? '?build=daily' : location.pathname); } catch (x) {}
+    showBuild();
+  });
   var boot = document.getElementById('boot'), T = window.FRADTerm(boot, { keep: 20 }), copy = document.getElementById('copy');
   var dashnote = document.getElementById('dashnote'), paneTitle = document.getElementById('paneTitle');
   // Before the install the controls (install buttons, state line, End booth) sit in a console-sized
@@ -35,7 +74,11 @@
     if (on) { nonodeRow.appendChild(nodesEl); nonodeRow.appendChild(state); nonodeRow.appendChild(stopBtn); }
     else { dashnote.parentNode.insertBefore(nodesEl, dashnote); copy.parentNode.insertBefore(state, copy); copy.parentNode.appendChild(stopBtn); }
   }
-  function waiting(text) { T.clear(); T.play([{ k: 'type', prompt: '$ ', s: CMD }, { k: 'note', s: '# ' + text }], null, true); }
+  function waiting(text) {
+    T.clear();
+    T.play([{ k: 'type', prompt: '$ ', s: CMD }, { k: 'note', s: '# ' + text }].concat(build === 'daily' && BUILDS.daily
+      ? [{ k: 'note', s: '# daily build: the latest main that passed the full nightly test; unsigned, not a release' }] : []), null, true);
+  }
   function idleText() {
     return 'paste this into ' + (os === 'windows' ? 'the WSL2 shell' : os === 'macos' ? 'Terminal' : 'a terminal') + ' on this machine; ' +
       (full() ? 'this box becomes the console once the booth answers' : 'the downloads appear here once the booth answers');
@@ -73,8 +116,10 @@
       : saved ? '' : 'Detected: ' + { linux: 'Linux', macos: 'macOS', windows: 'Windows' }[g] + '. Not right? Pick your system.';
   })();
   timed('booth.json').then(function (r) { return r.json(); }).then(function (j) {
-    setImage(j.image, j.tag);
-    if (!booth) waiting(idleText());
+    IMAGE = j.image || IMAGE;
+    BUILDS.release = { tag: j.tag, built: j.built };
+    if (j.daily && j.daily.tag) { BUILDS.daily = j.daily; flip.hidden = booth; } else build = 'release';   // no flip with nothing behind it
+    showBuild();
   }).catch(function () {});
   copy.addEventListener('click', function () {
     navigator.clipboard.writeText(CMD).then(function () { copy.textContent = 'Copied'; setTimeout(function () { copy.textContent = 'Copy the command'; }, 2000); }, function () { copy.textContent = 'Select it and copy'; });
@@ -126,6 +171,9 @@
     booth = on;
     absent.hidden = on;
     boot.hidden = on; con.hidden = !on; copy.hidden = on;
+    flip.hidden = on || !BUILDS.daily;
+    if (!on) runBuilt = '';
+    showRunning();
     document.getElementById('stop').hidden = !on;
     paneTitle.textContent = on ? '' : 'Start the booth';
     idle(!on);
@@ -151,6 +199,8 @@
         li.appendChild(a); li.appendChild(s); dlist.appendChild(li);
       });
       dlrel.textContent = m.release + (m.version ? ' (' + m.version + ')' : '');
+      var st = /_(\d{4})(\d\d)(\d\d)-\d{4,6}_/.exec(m.release || '');
+      runBuilt = st ? st[1] + '-' + st[2] + '-' + st[3] : ''; showRunning();
       dlnote.innerHTML = m.signed
         ? 'The image is signed: check the ISO against its signature bundle and the release public key listed above' + (m.howto ? ', or follow <a href="' + BASE + '/dl/' + m.howto + '">' + m.howto + '</a>' : '') + '. The same ISO installs from a CD or a USB stick.'
         : 'An unsigned development build (' + (m.version || m.release) + '): no bundle, no SBOM; the sha256 is what the image says it is. The same ISO installs from a CD or a USB stick.';
