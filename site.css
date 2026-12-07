@@ -586,6 +586,10 @@ footer span { padding: 10px 20px; border-right: 1px solid var(--rule); }
 .booth .flip button { text-transform: none; letter-spacing: .02em; }
 .booth .flip button.old { color: var(--warn); }
 .booth .flip button.old[aria-pressed="true"] { background: var(--warn); color: var(--bg); }
+.booth .changes { padding: 10px 14px 12px; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.5; }
+.booth .changes .head { margin: 0 0 4px; font: 600 12px/1.4 var(--body); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.booth .changes ul { margin: 0; padding-left: 18px; max-height: 15em; overflow-y: auto; }
+.booth .changes .more { margin: 4px 0 0; color: var(--muted); }
 .booth .running { text-transform: none; letter-spacing: .02em; }
 .booth .running.old { color: var(--warn); }
 .booth .downloads li { border-bottom: 1px solid var(--line); }

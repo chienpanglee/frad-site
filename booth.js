@@ -42,6 +42,25 @@
     });
     if (!booth) waiting(idleText());
     showRunning();
+    showChanges();
+  }
+  // What changed since the previous release or daily build (#2572): booth.json carries the notes the
+  // publish step collected (Site-note: lines of the commits between the two images) and the count of
+  // the other commits. Nothing known: nothing drawn. Text only, never markup.
+  var changes = document.getElementById('changes');
+  function showChanges() {
+    var b = BUILDS[build], ns = b && b.notes || [], more = b && b.more > 0 ? b.more : 0;
+    changes.textContent = '';
+    changes.hidden = !!booth || !b || !b.prev_built || (!ns.length && !more);
+    if (changes.hidden) return;
+    function el(t, s, c) { var e = document.createElement(t); e.textContent = s; if (c) e.className = c; changes.appendChild(e); return e; }
+    el('p', 'Since the ' + (build === 'daily' ? 'daily build' : 'release') + ' of ' + b.prev_built + (b.commits ? ': ' + b.commits + ' commits' : ''), 'head');
+    if (ns.length) {
+      var ul = document.createElement('ul');
+      ns.forEach(function (s) { var li = document.createElement('li'); li.textContent = s; ul.appendChild(li); });
+      changes.appendChild(ul);
+    }
+    if (more) el('p', (ns.length ? 'and ' : '') + more + ' other ticket' + (more === 1 ? '' : 's') + ' (kb and docs only, or still open)', 'more');
   }
   // A running booth names its own build day (the release name's stamp, /api/media), whatever the flip
   // says; when neither offered image is of that day (a day's slack: two clocks), it says so.
@@ -117,7 +136,7 @@
   })();
   timed('booth.json').then(function (r) { return r.json(); }).then(function (j) {
     IMAGE = j.image || IMAGE;
-    BUILDS.release = { tag: j.tag, built: j.built };
+    BUILDS.release = { tag: j.tag, built: j.built, prev_built: j.prev_built, notes: j.notes, more: j.more, commits: j.commits };
     if (j.daily && j.daily.tag) { BUILDS.daily = j.daily; flip.hidden = booth; } else build = 'release';   // no flip with nothing behind it
     showBuild();
   }).catch(function () {});
@@ -172,6 +191,7 @@
     absent.hidden = on;
     boot.hidden = on; con.hidden = !on; copy.hidden = on;
     flip.hidden = on || !BUILDS.daily;
+    showChanges();
     if (!on) runBuilt = '';
     showRunning();
     document.getElementById('stop').hidden = !on;
