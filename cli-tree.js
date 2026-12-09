@@ -118,8 +118,6 @@ window.FRAD_CLI = { commit: "3fa050c8", date: "2026-11-30", commands: [
   {"kind": "cmd", "path": "node tools traceroute", "usage": "traceroute [-6] <address> [<bytes>]", "effect": "readonly"},
   {"kind": "mode", "path": "node update", "usage": "update [<command>]", "effect": "-"},
   {"kind": "cmd", "path": "node update list", "usage": "list [local|server]", "effect": "readonly"},
-  {"kind": "cmd", "path": "node update security_list", "usage": "security_list", "effect": "readonly"},
-  {"kind": "cmd", "path": "node update security_update", "usage": "security_update [all|advisory [<advisory_id>]|cve [<cve_id>]]", "effect": "mutating"},
   {"kind": "cmd", "path": "node update show", "usage": "show", "effect": "readonly"},
   {"kind": "cmd", "path": "node update update", "usage": "update [local|server] [force]", "effect": "mutating"},
   {"kind": "cmd", "path": "node update view_history", "usage": "view_history", "effect": "readonly"}
