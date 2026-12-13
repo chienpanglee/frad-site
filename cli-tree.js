@@ -29,6 +29,7 @@ window.FRAD_CLI = { commit: "e4ed457e", date: "2026-12-13", commands: [
   {"kind": "cmd", "path": "cluster license hardware_serial", "usage": "hardware_serial", "effect": "readonly"},
   {"kind": "cmd", "path": "cluster license import", "usage": "import [<usb|iso|local> [<license_file>]]", "effect": "mutating"},
   {"kind": "cmd", "path": "cluster license show", "usage": "show", "effect": "readonly"},
+  {"kind": "cmd", "path": "cluster operator_key", "usage": "operator_key (list|add <operator_key>|remove <fingerprint>)", "effect": "mutating"},
   {"kind": "cmd", "path": "cluster powercycle", "usage": "powercycle", "effect": "destructive"},
   {"kind": "cmd", "path": "cluster poweroff", "usage": "poweroff", "effect": "destructive"},
   {"kind": "cmd", "path": "cluster recover", "usage": "recover", "effect": "destructive"},
