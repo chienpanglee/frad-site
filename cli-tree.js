@@ -43,6 +43,7 @@ window.FRAD_CLI = { commit: "e4ed457e", date: "2026-12-13", commands: [
   {"kind": "mode", "path": "cluster s3", "usage": "s3 [<command>]", "effect": "-"},
   {"kind": "cmd", "path": "cluster s3 endpoint", "usage": "endpoint", "effect": "readonly"},
   {"kind": "cmd", "path": "cluster s3 key_create", "usage": "key_create <uid>", "effect": "mutating"},
+  {"kind": "cmd", "path": "cluster s3 locked_bucket_create", "usage": "locked_bucket_create <uid> <bucket> (compliance|governance) <days>", "effect": "mutating"},
   {"kind": "cmd", "path": "cluster s3 quota", "usage": "quota <uid> (<size> [<count>]|off)", "effect": "mutating"},
   {"kind": "cmd", "path": "cluster s3 user_create", "usage": "user_create <uid> [<display_name>...]", "effect": "mutating"},
   {"kind": "cmd", "path": "cluster s3 user_list", "usage": "user_list", "effect": "readonly"},
