@@ -8,6 +8,7 @@ window.FRAD_CLI = { commit: "e4ed457e", date: "2026-12-13", commands: [
   {"kind": "global", "path": "shutdown", "usage": "shutdown", "effect": "destructive"},
   {"kind": "global", "path": "top", "usage": "top", "effect": "readonly"},
   {"kind": "mode", "path": "cluster", "usage": "cluster [<command>]", "effect": "-"},
+  {"kind": "cmd", "path": "cluster audit", "usage": "audit [<op_id>] [node <hostname>] [event <frad_event>] [since <since>]", "effect": "readonly"},
   {"kind": "cmd", "path": "cluster ceph_image", "usage": "ceph_image load <ceph_version>", "effect": "mutating"},
   {"kind": "cmd", "path": "cluster ceph_upgrade", "usage": "ceph_upgrade (check <image>|start <image>|status|finish)", "effect": "mutating"},
   {"kind": "cmd", "path": "cluster check", "usage": "check [<ClusterLink|ClusterSys|ClusterSettings|HaCluster|VirtualIp|Storage|Resources>|last [<count>]] [json]", "effect": "readonly"},
