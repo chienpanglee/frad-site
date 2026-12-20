@@ -63,6 +63,7 @@ window.FRAD_CLI = { commit: "e4ed457e", date: "2026-12-13", commands: [
   {"kind": "cmd", "path": "cluster storage status", "usage": "status [details]", "effect": "readonly"},
   {"kind": "cmd", "path": "cluster storage sync_config", "usage": "sync_config", "effect": "mutating"},
   {"kind": "cmd", "path": "cluster sync_time", "usage": "sync_time", "effect": "mutating"},
+  {"kind": "cmd", "path": "cluster watch", "usage": "watch", "effect": "readonly"},
   {"kind": "mode", "path": "node", "usage": "node [<command>]", "effect": "-"},
   {"kind": "mode", "path": "node backup", "usage": "backup [<command>]", "effect": "-"},
   {"kind": "cmd", "path": "node backup comment", "usage": "comment [<index> [<comment>]]", "effect": "mutating"},
@@ -126,5 +127,6 @@ window.FRAD_CLI = { commit: "e4ed457e", date: "2026-12-13", commands: [
   {"kind": "cmd", "path": "node update list", "usage": "list [local|server]", "effect": "readonly"},
   {"kind": "cmd", "path": "node update show", "usage": "show", "effect": "readonly"},
   {"kind": "cmd", "path": "node update update", "usage": "update [local|server] [force]", "effect": "mutating"},
-  {"kind": "cmd", "path": "node update view_history", "usage": "view_history", "effect": "readonly"}
+  {"kind": "cmd", "path": "node update view_history", "usage": "view_history", "effect": "readonly"},
+  {"kind": "cmd", "path": "node watch", "usage": "watch", "effect": "readonly"}
 ] };
