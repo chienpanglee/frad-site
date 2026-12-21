@@ -20,7 +20,7 @@
   function full() { return os === 'linux' || (os === 'windows' && !winLite); }
   function setImage(image, tag) {
     IMAGE = image || IMAGE; TAG = tag || '';
-    CMD = 'docker run --rm --pull always ' + (full() ? '--device /dev/kvm --device /dev/net/tun --cap-add NET_ADMIN ' : '') +
+    CMD = 'docker run --rm --pull always ' + (full() ? '--device /dev/kvm --device /dev/net/tun --cap-add NET_ADMIN --tmpfs /booth/flash:size=4g ' : '') +
       '-p 8080:8080 ' + (full() ? '-p 2049:2049 -p 8888:8888 -p 8890:8890 ' : '') + IMAGE + (TAG ? ':' + TAG : '');
   }
   setImage(IMAGE, '');
