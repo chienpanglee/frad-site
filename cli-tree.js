@@ -62,6 +62,7 @@ window.FRAD_CLI = { commit: "1f74dc86", date: "2026-12-22", commands: [
   {"kind": "cmd", "path": "cluster storage rebalance", "usage": "rebalance", "effect": "mutating"},
   {"kind": "cmd", "path": "cluster storage remove_pool", "usage": "remove_pool [<pool>|?] [graceful|force]", "effect": "destructive"},
   {"kind": "cmd", "path": "cluster storage set_autoscale", "usage": "set_autoscale [on|off]", "effect": "mutating"},
+  {"kind": "cmd", "path": "cluster storage set_replication", "usage": "set_replication <2|3>", "effect": "mutating"},
   {"kind": "cmd", "path": "cluster storage status", "usage": "status [details]", "effect": "readonly"},
   {"kind": "cmd", "path": "cluster storage sync_config", "usage": "sync_config", "effect": "mutating"},
   {"kind": "cmd", "path": "cluster sync_time", "usage": "sync_time", "effect": "mutating"},
