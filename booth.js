@@ -20,7 +20,7 @@
   function full() { return os === 'linux' || (os === 'windows' && !winLite); }
   function setImage(image, tag) {
     IMAGE = image || IMAGE; TAG = tag || '';
-    CMD = 'docker run --rm --pull always ' + (full() ? '--device /dev/kvm --device /dev/net/tun --cap-add NET_ADMIN --tmpfs /booth/flash:size=9g ' : '') +
+    CMD = 'docker run --rm --pull always --name booth ' + (full() ? '--device /dev/kvm --device /dev/net/tun --cap-add NET_ADMIN --tmpfs /booth/flash:size=9g ' : '') +
       '-p 8080:8080 ' + (full() ? '-p 2049:2049 -p 8888:8888 -p 8890:8890 ' : '') + IMAGE + (TAG ? ':' + TAG : '');
   }
   setImage(IMAGE, '');
@@ -198,7 +198,7 @@
     paneTitle.textContent = on ? '' : 'Start the booth';
     idle(!on);
     if (on) { document.getElementById('ended').hidden = true; T.cancel(); con.src = BASE + '/console/'; probe(); loadMedia(); state.textContent = ''; }
-    else { dropConsole(); park(false); document.getElementById('remove').hidden = true; split(false); unprobe(); setEmbed(false); ready = false; open.hidden = true; nodesEl.textContent = ''; state.textContent = 'no booth answered at localhost:8080 yet; this page keeps looking'; waiting('the booth went away; run it again and this box is its console'); dl.hidden = true; dlist.textContent = ''; }
+    else { dropConsole(); park(false); document.getElementById('remove').hidden = true; document.getElementById('key').hidden = true; document.getElementById('keyline').hidden = true; split(false); unprobe(); setEmbed(false); ready = false; open.hidden = true; nodesEl.textContent = ''; state.textContent = 'no booth answered at localhost:8080 yet; this page keeps looking'; waiting('the booth went away; run it again and this box is its console'); dl.hidden = true; dlist.textContent = ''; }
   }
   // Without KVM the booth is a download server: the console pane goes, the downloads stay.
   function setKvm(on) {
@@ -249,6 +249,10 @@
     installed = st === 'installed';
     nodesEl.textContent = '';
     document.getElementById('remove').hidden = !cur;
+    keyBtn.hidden = !cur;
+    if (cur) api('GET', '/api/key').then(function (k) {      // greyed, with why, unless a node shows its admin prompt
+      keyBtn.disabled = !k.ready; keyBtn.title = k.ready ? 'types: ' + k.line : k.why;
+    }).catch(function () { keyBtn.hidden = true; });        // a booth image older than the key (#2908)
     if (st !== 'installed') {
       idle(st !== 'installing' && st !== 'booting'); open.hidden = true;
       if (st === 'installing' || st === 'booting') {
@@ -303,6 +307,14 @@
     return current === 'h1' && others.length ? 'h1 holds the cluster (monitor, VIP, dashboard): ' + others.join(', ') + ' lose it; remove them first' : '';
   }
   var removing = '', addEl;                    // the node Remove took away, until the booth no longer lists it
+  // The booth's own key (#2908, #2911): typed as one command into the node's console; the visitor presses Enter.
+  var keyBtn = document.getElementById('key'), keyLine = document.getElementById('keyline');
+  keyBtn.addEventListener('click', function () {
+    err.textContent = '';
+    api('POST', '/api/key').then(function () { return api('GET', '/api/key'); }).then(function (k) {
+      document.getElementById('keycmd').textContent = k.line; keyLine.hidden = false;
+    }).catch(function (e) { err.textContent = e.message; });
+  });
   twice(document.getElementById('remove'), 'Remove node', function () { removing = current; if (addEl) addEl.disabled = true; api('DELETE', '/api/nodes/' + current).then(function () { current = 'h1'; }).catch(function (e) { removing = ''; err.textContent = e.message; }); }, removeWarning);
   var stopping = 0;                            // after Stop: the console goes at once, the booth is ignored until it is gone
   twice(document.getElementById('stop'), 'End booth', function () {
