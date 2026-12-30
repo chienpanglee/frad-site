@@ -18,6 +18,8 @@ window.FRAD_CLI = { commit: "1f74dc86", date: "2026-12-22", commands: [
   {"kind": "mode", "path": "cluster diag perf", "usage": "perf [<command>]", "effect": "-"},
   {"kind": "cmd", "path": "cluster diag perf cephfs", "usage": "cephfs [<seconds> [<count>]] [label <report_label>]", "effect": "mutating"},
   {"kind": "cmd", "path": "cluster diag perf cleanup", "usage": "cleanup [<pool>]", "effect": "mutating"},
+  {"kind": "cmd", "path": "cluster diag perf compare", "usage": "compare <report_a> <report_b>", "effect": "readonly"},
+  {"kind": "cmd", "path": "cluster diag perf list", "usage": "list", "effect": "readonly"},
   {"kind": "cmd", "path": "cluster diag perf nfs", "usage": "nfs [<seconds> [<count>]] [label <report_label>]", "effect": "mutating"},
   {"kind": "cmd", "path": "cluster diag perf osd", "usage": "osd [<osd_id>] [label <report_label>]", "effect": "mutating"},
   {"kind": "cmd", "path": "cluster diag perf pool", "usage": "pool [<pool> [<seconds>]] [label <report_label>]", "effect": "mutating"},
