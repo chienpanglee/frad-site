@@ -60,7 +60,7 @@ window.FRAD_CLI = { commit: "1f74dc86", date: "2026-12-22", commands: [
   {"kind": "cmd", "path": "cluster storage disks", "usage": "disks", "effect": "readonly"},
   {"kind": "cmd", "path": "cluster storage list_osd", "usage": "list_osd [<osd_id>|</dev/sdx>]", "effect": "readonly"},
   {"kind": "cmd", "path": "cluster storage maintenance", "usage": "maintenance [on|off|status]", "effect": "mutating"},
-  {"kind": "cmd", "path": "cluster storage migrate", "usage": "migrate <pool> [<source>|?] [gradual|full]", "effect": "destructive"},
+  {"kind": "cmd", "path": "cluster storage migrate", "usage": "migrate <pool> [<source>|?]", "effect": "destructive"},
   {"kind": "cmd", "path": "cluster storage rebalance", "usage": "rebalance", "effect": "mutating"},
   {"kind": "cmd", "path": "cluster storage remove_pool", "usage": "remove_pool [<pool>|?] [graceful|force]", "effect": "destructive"},
   {"kind": "cmd", "path": "cluster storage set_autoscale", "usage": "set_autoscale [on|off]", "effect": "mutating"},
