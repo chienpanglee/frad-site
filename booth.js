@@ -20,7 +20,7 @@
   function full() { return os === 'linux' || (os === 'windows' && !winLite); }
   function setImage(image, tag) {
     IMAGE = image || IMAGE; TAG = tag || '';
-    CMD = 'docker run --rm --pull always --name booth ' + (full() ? '--device /dev/kvm --device /dev/net/tun --cap-add NET_ADMIN --tmpfs /booth/flash:size=9g ' : '') +
+    CMD = 'docker run --rm --pull always --name booth ' + (full() ? '--device /dev/kvm --device /dev/net/tun --cap-add NET_ADMIN --tmpfs /booth/flash:size=18g ' : '') +
       '-p 8080:8080 ' + (full() ? '-p 2049:2049 -p 8888:8888 -p 8890:8890 ' : '') + IMAGE + (TAG ? ':' + TAG : '');
   }
   setImage(IMAGE, '');
@@ -250,8 +250,8 @@
     nodesEl.textContent = '';
     document.getElementById('remove').hidden = !cur;
     keyBtn.hidden = !cur;
-    if (cur) api('GET', '/api/key').then(function (k) {      // greyed, with why, unless a node shows its admin prompt
-      keyBtn.disabled = !k.ready; keyBtn.title = k.ready ? 'types: ' + k.line : k.why;
+    if (cur) api('GET', '/api/key').then(function (k) {      // greyed, a press says why, unless a node shows its admin prompt or the setup's key prompt (#3199)
+      keyBtn.setAttribute('aria-disabled', String(!k.ready)); keyBtn.title = k.ready ? 'types: ' + k.line : k.why;
     }).catch(function () { keyBtn.hidden = true; });        // a booth image older than the key (#2908)
     if (st !== 'installed') {
       idle(st !== 'installing' && st !== 'booting'); open.hidden = true;
@@ -311,7 +311,7 @@
   var keyBtn = document.getElementById('key'), keyLine = document.getElementById('keyline');
   keyBtn.addEventListener('click', function () {
     err.textContent = '';
-    api('POST', '/api/key').then(function () { return api('GET', '/api/key'); }).then(function (k) {
+    api('POST', '/api/key').then(function (t) { return t && t.line ? t : api('GET', '/api/key'); }).then(function (k) {   // the line typed; an older booth does not say it (#3199)
       document.getElementById('keycmd').textContent = k.line; keyLine.hidden = false;
     }).catch(function (e) { err.textContent = e.message; });
   });
