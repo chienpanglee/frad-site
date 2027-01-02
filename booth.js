@@ -227,8 +227,6 @@
       dl.hidden = false;
     }).catch(function () { dl.hidden = true; });
   }
-  // The run line pulls latest each run (#2234): no older-image verdict, the state line shows the running build.
-  function setStale(version) { if (version && !state.textContent) state.textContent = 'booth build ' + version; }
   function setReady(up) {
     if (up === ready) return;
     ready = up;
@@ -251,7 +249,8 @@
     document.getElementById('remove').hidden = !cur;
     keyBtn.hidden = !cur;
     if (cur) api('GET', '/api/key').then(function (k) {      // greyed, a press says why, unless a node shows its admin prompt or the setup's key prompt (#3199)
-      keyBtn.setAttribute('aria-disabled', String(!k.ready)); keyBtn.title = k.ready ? 'types: ' + k.line : k.why;
+      keyBtn.setAttribute('aria-disabled', String(!k.ready)); keyBtn.title = k.ready ? 'types: ' + k.line : whyNot(k.why);
+      if (k.ready && keyWhy) keySays('');
     }).catch(function () { keyBtn.hidden = true; });        // a booth image older than the key (#2908)
     if (st !== 'installed') {
       idle(st !== 'installing' && st !== 'booting'); open.hidden = true;
@@ -309,11 +308,16 @@
   var removing = '', addEl;                    // the node Remove took away, until the booth no longer lists it
   // The booth's own key (#2908, #2911): typed as one command into the node's console; the visitor presses Enter.
   var keyBtn = document.getElementById('key'), keyLine = document.getElementById('keyline');
+  // Why it is greyed, in red for 8 s or until the prompt is there, not until the next press (#3199).
+  var keyWhy = 0;
+  function keySays(s) { clearTimeout(keyWhy); keyWhy = 0; err.textContent = s; if (s) keyWhy = setTimeout(function () { keySays(''); }, 8000); }
+  // a booth image older than #3199 names its prompts in its own words, and takes the key only after the login
+  function whyNot(s) { return /not at the admin prompt \(/.test(s) ? 'Log in as admin first, then press Booth key' : s; }
   keyBtn.addEventListener('click', function () {
-    err.textContent = '';
+    keySays('');
     api('POST', '/api/key').then(function (t) { return t && t.line ? t : api('GET', '/api/key'); }).then(function (k) {   // the line typed; an older booth does not say it (#3199)
       document.getElementById('keycmd').textContent = k.line; keyLine.hidden = false;
-    }).catch(function (e) { err.textContent = e.message; });
+    }).catch(function (e) { keySays(whyNot(e.message)); });
   });
   twice(document.getElementById('remove'), 'Remove node', function () { removing = current; if (addEl) addEl.disabled = true; api('DELETE', '/api/nodes/' + current).then(function () { current = 'h1'; }).catch(function (e) { removing = ''; err.textContent = e.message; }); }, removeWarning);
   var stopping = 0;                            // after Stop: the console goes at once, the booth is ignored until it is gone
@@ -326,7 +330,7 @@
     timed(BASE + '/health').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json().catch(function () { return {}; }); })
       .then(function (h) {
         if (stopping && Date.now() - stopping < 90000) return;   // still the booth being stopped (or one that would not stop: 90 s)
-        stopping = 0; setBooth(true); misses = 0; setStale(h.version); setKvm(h.kvm !== false);
+        stopping = 0; setBooth(true); misses = 0; setKvm(h.kvm !== false);
       })
       .catch(function () { stopping = 0; if (++misses >= 2) setBooth(false); })
       .then(function () {
