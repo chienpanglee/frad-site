@@ -91,6 +91,7 @@ nav a.docked { padding: 3px 8px 3px 40px; background: var(--fg); color: var(--bg
 .ctrl button { font: 500 14px var(--body); padding: 9px 14px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer; }
 .ctrl button.primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 .ctrl button:disabled { opacity: 0.4; cursor: default; }
+.booth .btn[aria-disabled=true] { opacity: 0.4; }   /* Booth key: a press still says why (#3199) */
 .progress { height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; }
 .progress i { display: block; height: 100%; width: 0; transition: width 0.3s; }
 
@@ -585,6 +586,7 @@ footer span { padding: 10px 20px; border-right: 1px solid var(--rule); }
 .booth .flip button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
 .booth .flip button { text-transform: none; letter-spacing: .02em; }
 .booth .flip button.old { color: var(--warn); }
+@media (max-width: 900px) { .booth .flip { flex-direction: column; border-radius: 14px; } .booth .flip button { text-align: left; } }   /* two build names side by side are wider than a phone (#3201) */
 .booth .flip button.old[aria-pressed="true"] { background: var(--warn); color: var(--bg); }
 .booth .changes { padding: 10px 14px 12px; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.5; }
 .booth .changes .head { margin: 0 0 4px; font: 600 12px/1.4 var(--body); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }

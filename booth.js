@@ -20,7 +20,7 @@
   function full() { return os === 'linux' || (os === 'windows' && !winLite); }
   function setImage(image, tag) {
     IMAGE = image || IMAGE; TAG = tag || '';
-    CMD = 'docker run --rm --pull always --name booth ' + (full() ? '--device /dev/kvm --device /dev/net/tun --cap-add NET_ADMIN --tmpfs /booth/flash:size=9g ' : '') +
+    CMD = 'docker run --rm --pull always --name booth ' + (full() ? '--device /dev/kvm --device /dev/net/tun --cap-add NET_ADMIN --tmpfs /booth/flash:size=18g ' : '') +
       '-p 8080:8080 ' + (full() ? '-p 2049:2049 -p 8888:8888 -p 8890:8890 ' : '') + IMAGE + (TAG ? ':' + TAG : '');
   }
   setImage(IMAGE, '');
@@ -33,12 +33,12 @@
     var b = BUILDS[build] || BUILDS.release;
     if (!b) return;
     setImage(IMAGE, b.tag);
-    Array.prototype.forEach.call(flip.querySelectorAll('button'), function (x) {   // each side names its own build date
-      var k = x.dataset.build, d = BUILDS[k] && BUILDS[k].built, n = d ? daysOld(d) : NaN;
+    Array.prototype.forEach.call(flip.querySelectorAll('button'), function (x) {   // each side names its own build (#3201), or its date
+      var k = x.dataset.build, d = BUILDS[k] && BUILDS[k].built, r = BUILDS[k] && BUILDS[k].release, n = d ? daysOld(d) : NaN;
       x.setAttribute('aria-pressed', k === build ? 'true' : 'false');
-      x.textContent = LABEL[k] + (isNaN(n) ? '' : ' (' + d + ')');               // no date rather than a wrong one
+      x.textContent = LABEL[k] + (r ? ' (' + r + ')' : isNaN(n) ? '' : ' (' + d + ')');   // nothing rather than a wrong one
       x.classList.toggle('old', k === 'daily' && n > 3);
-      x.title = isNaN(n) ? '' : 'built ' + (n <= 0 ? 'today' : n === 1 ? 'yesterday' : n + ' days ago');
+      x.title = isNaN(n) ? '' : 'built ' + d + ', ' + (n <= 0 ? 'today' : n === 1 ? 'yesterday' : n + ' days ago');
     });
     if (!booth) waiting(idleText());
     showRunning();
@@ -64,13 +64,13 @@
   }
   // A running booth names its own build day (the release name's stamp, /api/media), whatever the flip
   // says; when neither offered image is of that day (a day's slack: two clocks), it says so.
-  var running = document.getElementById('running'), runBuilt = '';
+  var running = document.getElementById('running'), runBuilt = '', runName = '';
   function showRunning() {
     running.hidden = !booth || !runBuilt;
     if (running.hidden) return;
     var ds = ['release', 'daily'].map(function (k) { return BUILDS[k] && BUILDS[k].built; }).filter(Boolean);
     var cur = !ds.length || ds.some(function (d) { return Math.abs(Date.parse(d) - Date.parse(runBuilt)) <= 864e5; });
-    running.textContent = 'This booth: built ' + runBuilt + (cur ? '' : ', not the current build');
+    running.textContent = 'This booth: ' + runName + (cur ? '' : ', not the current build');
     running.classList.toggle('old', !cur);
     running.title = cur ? '' : 'now offered: ' + ['release', 'daily'].filter(function (k) { return BUILDS[k] && BUILDS[k].built; })
       .map(function (k) { return LABEL[k].toLowerCase() + ' ' + BUILDS[k].built; }).join(', ') + '; End booth, then run the line again';
@@ -136,7 +136,7 @@
   })();
   timed('booth.json').then(function (r) { return r.json(); }).then(function (j) {
     IMAGE = j.image || IMAGE;
-    BUILDS.release = { tag: j.tag, built: j.built, prev_built: j.prev_built, notes: j.notes, more: j.more, commits: j.commits };
+    BUILDS.release = { tag: j.tag, built: j.built, release: j.release, prev_built: j.prev_built, notes: j.notes, more: j.more, commits: j.commits };
     if (j.daily && j.daily.tag) { BUILDS.daily = j.daily; flip.hidden = booth; } else build = 'release';   // no flip with nothing behind it
     showBuild();
   }).catch(function () {});
@@ -220,7 +220,7 @@
       });
       dlrel.textContent = m.release + (m.version ? ' (' + m.version + ')' : '');
       var st = /_(\d{4})(\d\d)(\d\d)-\d{4,6}_/.exec(m.release || '');
-      runBuilt = st ? st[1] + '-' + st[2] + '-' + st[3] : ''; showRunning();
+      runBuilt = st ? st[1] + '-' + st[2] + '-' + st[3] : ''; runName = m.release; showRunning();
       dlnote.innerHTML = m.signed
         ? 'The image is signed: check the ISO against its signature bundle and the release public key listed above' + (m.howto ? ', or follow <a href="' + BASE + '/dl/' + m.howto + '">' + m.howto + '</a>' : '') + '. The same ISO installs from a CD or a USB stick.'
         : 'An unsigned development build (' + (m.version || m.release) + '): no bundle, no SBOM; the sha256 is what the image says it is. The same ISO installs from a CD or a USB stick.';
@@ -250,8 +250,8 @@
     nodesEl.textContent = '';
     document.getElementById('remove').hidden = !cur;
     keyBtn.hidden = !cur;
-    if (cur) api('GET', '/api/key').then(function (k) {      // greyed, with why, unless a node shows its admin prompt
-      keyBtn.disabled = !k.ready; keyBtn.title = k.ready ? 'types: ' + k.line : k.why;
+    if (cur) api('GET', '/api/key').then(function (k) {      // greyed, a press says why, unless a node shows its admin prompt or the setup's key prompt (#3199)
+      keyBtn.setAttribute('aria-disabled', String(!k.ready)); keyBtn.title = k.ready ? 'types: ' + k.line : k.why;
     }).catch(function () { keyBtn.hidden = true; });        // a booth image older than the key (#2908)
     if (st !== 'installed') {
       idle(st !== 'installing' && st !== 'booting'); open.hidden = true;
@@ -311,7 +311,7 @@
   var keyBtn = document.getElementById('key'), keyLine = document.getElementById('keyline');
   keyBtn.addEventListener('click', function () {
     err.textContent = '';
-    api('POST', '/api/key').then(function () { return api('GET', '/api/key'); }).then(function (k) {
+    api('POST', '/api/key').then(function (t) { return t && t.line ? t : api('GET', '/api/key'); }).then(function (k) {   // the line typed; an older booth does not say it (#3199)
       document.getElementById('keycmd').textContent = k.line; keyLine.hidden = false;
     }).catch(function (e) { err.textContent = e.message; });
   });
